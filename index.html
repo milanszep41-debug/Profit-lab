@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProfitLab – Üzleti szimulátor</title>
+<style>
+:root{--bg:#090909;--panel:#141414;--panel2:#1b1b1b;--line:#2b2b2b;--muted:#999;--white:#f5f5f5;--green:#55d68b;--red:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Inter,Arial,sans-serif}
+header{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;background:#0b0b0bee;backdrop-filter:blur(12px);z-index:5}
+.brand{font-weight:800;font-size:21px;letter-spacing:.5px}.brand span{color:var(--green)}.tag{color:var(--muted);font-size:12px}
+.wrap{max-width:1180px;margin:34px auto;padding:0 22px}.top{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:25px}.eyebrow{color:var(--green);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:32px;margin:5px 0 0;letter-spacing:-1px}.sub{color:var(--muted);margin:7px 0 0}.actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--white);color:#111;transition:.15s}button:hover{transform:translateY(-1px);filter:brightness(.92)}button.secondary{background:#242424;color:#eee;border:1px solid var(--line)}button.green{background:var(--green);color:#07140c}button.danger{background:#3a2020;color:#ffb5b5;border:1px solid #633}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:19px}
+.label{font-size:12px;color:var(--muted)}.value{font-size:27px;font-weight:800;margin-top:8px;letter-spacing:-.7px}.positive{color:var(--green)}.negative{color:var(--red)}
+.layout{display:grid;grid-template-columns:1.35fr .85fr;gap:16px}.section-title{font-size:16px;font-weight:750;margin:0 0 15px}.product{display:flex;align-items:center;gap:15px;padding:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.thumb{width:62px;height:68px;border-radius:9px;background:linear-gradient(145deg,#050505 0 49%,#eee 50% 53%,#161616 54%);border:1px solid #444;flex-shrink:0;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800}
+.prod-info{flex:1;min-width:0}.prod-name{font-weight:750}.prod-meta{font-size:12px;color:var(--muted);margin-top:3px}.price{font-weight:800;text-align:right}.price small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+.side{display:flex;flex-direction:column;gap:15px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#0d0d0d;color:white;outline:none}input:focus{border-color:var(--green)}.full{grid-column:1/-1}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}.row:last-child{border:0}.row span:first-child{color:var(--muted)}
+.activity{max-height:300px;overflow:auto}.event{padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.event strong{display:block}.event small{color:var(--muted)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px}
+.notice{position:fixed;right:22px;top:90px;background:#17251c;border:1px solid #315d40;border-radius:12px;padding:14px 17px;box-shadow:0 12px 35px #0009;z-index:10;animation:pop .25s ease;max-width:300px}.notice strong{display:block}.notice small{color:#b4d8c0}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.muted{color:var(--muted)}.foot{color:#666;text-align:center;font-size:11px;margin:25px 0 35px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.top{align-items:start;flex-direction:column}}
+@media(max-width:450px){h1{font-size:26px}.grid{gap:9px}.card{padding:14px}.value{font-size:22px}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}.product{gap:10px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">PROFIT<span>LAB</span></div><div class="tag">ÜZLETI SZIMULÁTOR</div></div><div class="tag">DEMO MÓD · VIRTUÁLIS PÉNZ</div></header>
+<main class="wrap">
+ <div class="top"><div><div class="eyebrow">ÁTTEKINTÉS</div><h1>Üzleti irányítópult</h1><p class="sub">Kövesd a virtuális eladásaidat és a profitodat.</p></div><div class="actions"><button class="secondary" id="soundBtn">Hang: BE</button><button class="green" id="saleBtn">+ Tesztvásárlás</button></div></div>
+ <section class="grid">
+  <div class="card"><div class="label">Teljes bevétel</div><div class="value" id="revenue">0 Ft</div></div>
+  <div class="card"><div class="label">Összes költség</div><div class="value" id="costs">0 Ft</div></div>
+  <div class="card"><div class="label">Nettó profit</div><div class="value positive" id="profit">0 Ft</div></div>
+  <div class="card"><div class="label">Eladott darabok</div><div class="value" id="sold">0 db</div></div>
+ </section>
+ <div class="layout">
+  <section class="card"><h2 class="section-title">Termékeid</h2><div id="products"></div><p class="muted" style="font-size:11px;margin:14px 0 0">A vásárlások csak ebben a szimulációban történnek, valódi fizetés nincs.</p></section>
+  <aside class="side">
+   <section class="card"><h2 class="section-title">Új termék hozzáadása</h2>
+    <div class="form-grid">
+     <div class="full"><label for="pname">Termék neve</label><input id="pname" value="Fekete-fehér póló" maxlength="45"></div>
+     <div><label for="buy">Beszerzési ár (Ft)</label><input id="buy" type="number" min="0" value="11000"></div>
+     <div><label for="sell">Eladási ár (Ft)</label><input id="sell" type="number" min="0" value="15000"></div>
+     <div class="full"><button class="green" style="width:100%" id="addBtn">Termék hozzáadása</button></div>
+    </div>
+   </section>
+   <section class="card"><h2 class="section-title">Eladások beállítása</h2>
+    <div class="form-grid">
+     <div class="full"><label for="target">Elérendő eladási cél (db)</label><input id="target" type="number" min="1" value="10"></div>
+     <div class="full"><button class="secondary" style="width:100%" id="autoBtn">Automatikus eladások indítása</button></div>
+     <div class="full"><button class="danger" style="width:100%" id="resetBtn">Szimuláció nullázása</button></div>
+    </div>
+   </section>
+   <section class="card"><h2 class="section-title">Legutóbbi események</h2><div class="activity" id="activity"><div class="muted">Még nem történt vásárlás.</div></div></section>
+  </aside>
+ </div>
+ <div class="foot">PROFITLAB · Egyszerű üzleti gyakorlófelület · Minden összeg virtuális</div>
+</main>
+<script>
+let products=[{id:1,name:'Fekete-fehér póló',buy:11000,sell:15000,sold:0}];
+let revenue=0,costs=0,sold=0,soundOn=true,autoTimer=null,events=[];
+const fmt=n=>new Intl.NumberFormat('hu-HU').format(n)+' Ft';
+function render(){
+ document.getElementById('revenue').textContent=fmt(revenue);
+ document.getElementById('costs').textContent=fmt(costs);
+ const p=revenue-costs;let pe=document.getElementById('profit');pe.textContent=fmt(p);pe.className='value '+(p>=0?'positive':'negative');
+ document.getElementById('sold').textContent=sold+' db';
+ document.getElementById('products').innerHTML=products.map(p=>`<div class="product"><div class="thumb">PÓLÓ</div><div class="prod-info"><div class="prod-name">${escapeHtml(p.name)}</div><div class="prod-meta">Beszerzés: ${fmt(p.buy)} · Eladva: ${p.sold} db</div></div><div class="price">${fmt(p.sell)}<small>eladási ár</small></div></div>`).join('');
+ document.getElementById('activity').innerHTML=events.length?events.map(e=>`<div class="event"><strong><span class="dot"></span>${escapeHtml(e.text)}</strong><small>${e.time} · +${fmt(e.profit)} profit</small></div>`).join(''):'<div class="muted">Még nem történt vásárlás.</div>';
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function beep(){if(!soundOn)return;try{const ctx=new(window.AudioContext||window.webkitAudioContext)();let o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.setValueAtTime(740,ctx.currentTime);o.frequency.setValueAtTime(990,ctx.currentTime+.12);g.gain.setValueAtTime(.0001,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.18,ctx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.38);o.start();o.stop(ctx.currentTime+.4);o.onended=()=>ctx.close();}catch(e){}}
+function toast(name){let n=document.createElement('div');n.className='notice';n.innerHTML='<strong>Új vásárlás érkezett!</strong><small>'+escapeHtml(name)+' · Sikeres virtuális rendelés</small>';document.body.appendChild(n);setTimeout(()=>n.remove(),3000);}
+function buyOne(){if(!products.length)return;let p=products[Math.floor(Math.random()*products.length)];p.sold++;sold++;revenue+=p.sell;costs+=p.buy;let profit=p.sell-p.buy;events.unshift({text:'Eladtál 1 db: '+p.name,time:new Date().toLocaleTimeString('hu-HU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),profit});events=events.slice(0,30);render();beep();toast(p.name);let target=Math.max(1,Number(document.getElementById('target').value)||10);if(sold>=target&&autoTimer){clearInterval(autoTimer);autoTimer=null;document.getElementById('autoBtn').textContent='Automatikus eladások indítása';}
+}
+document.getElementById('addBtn').onclick=()=>{let name=document.getElementById('pname').value.trim(),buy=Number(document.getElementById('buy').value),sell=Number(document.getElementById('sell').value);if(!name||buy<0||sell<0||!Number.isFinite(buy)||!Number.isFinite(sell)){alert('Adj meg érvényes nevet és árakat!');return;}products.push({id:Date.now(),name,buy,sell,sold:0});render();};
+document.getElementById('saleBtn').onclick=buyOne;
+document.getElementById('soundBtn').onclick=()=>{soundOn=!soundOn;document.getElementById('soundBtn').textContent='Hang: '+(soundOn?'BE':'KI');};
+document.getElementById('autoBtn').onclick=()=>{if(autoTimer){clearInterval(autoTimer);autoTimer=null;document.getElementById('autoBtn').textContent='Automatikus eladások indítása';return;}let target=Math.max(1,Number(document.getElementById('target').value)||10);if(sold>=target){alert('Már elérted a megadott célt. Nullázd a szimulációt vagy emeld a célt.');return;}document.getElementById('autoBtn').textContent='Automatikus eladások leállítása';autoTimer=setInterval(()=>{if(sold<target)buyOne();else{clearInterval(autoTimer);autoTimer=null;document.getElementById('autoBtn').textContent='Automatikus eladások indítása';}},1800);};
+document.getElementById('resetBtn').onclick=()=>{if(!confirm('Biztosan nullázod az összes eladást és pénzügyi adatot?'))return;if(autoTimer)clearInterval(autoTimer);autoTimer=null;revenue=costs=sold=0;events=[];products.forEach(p=>p.sold=0);document.getElementById('autoBtn').textContent='Automatikus eladások indítása';render();};
+render();
+</script>
+</body></html>
